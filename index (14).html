@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#244b43">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ふたりの家計簿">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>ふたりの家計簿</title>
+<style>
+:root{--green:#a8322d;--mint:#fff0e8;--ink:#382a27;--muted:#88736d;--line:#f0d9cf;--bg:#fff8f2;--white:#fff;--red:#b83232;--cream:#fffaf3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:#fff;color:var(--ink);padding:16px 16px 14px;border:5px solid #b8322d;border-radius:22px;margin:10px 10px 0;position:relative;overflow:hidden}
+header h1{font-size:21px;margin:0 0 4px;color:var(--ink)}header p{margin:0;font-size:12px;color:var(--muted);opacity:1}.header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+main{max-width:650px;margin:auto;padding:15px 14px 40px}
+.balance{background:#fff;border-radius:18px;padding:18px;margin-top:-2px;box-shadow:0 4px 18px #18382b0d}
+.label{font-size:12px;color:var(--muted)}.amount{font-size:32px;font-weight:750;margin:4px 0 14px;letter-spacing:.02em}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--mint);padding:11px;border-radius:12px}.stat strong{display:block;font-size:18px;margin-top:3px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}.actions > button{min-height:66px;padding:18px 10px;font-size:18px;letter-spacing:.04em}
+button{border:0;border-radius:14px;padding:13px 12px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:var(--green);color:#fff}.secondary{background:#fff;color:var(--green);border:1px solid var(--line)}
+.section{background:#fff;border:1px solid #f3e4dc;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 3px 12px #7b38200a}.section h2{font-size:16px;margin:0 0 13px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.choice-group{display:grid;gap:8px;margin:7px 0 13px}
+.choice-group.people{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice-group.sources{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice-btn{min-width:0;min-height:42px;padding:7px 4px;border:1.5px solid #eadbd4;border-radius:12px;background:#fff;color:#735d55;font-size:13px;font-weight:700;line-height:1.25;box-shadow:0 2px 0 #f1e7e2;transition:border-color .15s,box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative}
+.choice-btn:active{transform:translateY(1px)}
+.choice-btn[aria-pressed="true"]{background:#fff;border-width:2px;box-shadow:inset 0 0 0 1px #fff,0 2px 0 #eadbd4}
+.choice-btn.person-j[aria-pressed="true"],.choice-btn.source-j[aria-pressed="true"]{border-color:#6da7d8;color:#315e83;box-shadow:inset 0 0 0 1px #dcecff,0 2px 0 #d3e4f3}
+.choice-btn.person-a[aria-pressed="true"],.choice-btn.source-a[aria-pressed="true"]{border-color:#e0bd68;color:#80651b;box-shadow:inset 0 0 0 1px #fff2c9,0 2px 0 #f1e5b8}
+.choice-btn.source-bank[aria-pressed="true"]{border-color:#d99b86;color:#914237;box-shadow:inset 0 0 0 1px #fbe5dc,0 2px 0 #eed0c4}
+.choice-btn .choice-icon{display:block;font-size:15px;margin-bottom:1px}
+.choice-btn .wallet-icon{height:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 1px}
+.choice-btn .wallet-icon svg{width:22px;height:20px;display:block;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.choice-btn.source-j .wallet-icon svg{color:#69a9df;stroke:#347eb7}
+.choice-btn.source-a .wallet-icon svg{color:#e99ab9;stroke:#c66b91}
+@media(max-width:380px){.choice-group.sources{gap:5px}.choice-btn{font-size:11px;padding:6px 2px;min-height:40px}.choice-btn .choice-icon{font-size:14px}}
+input,select,textarea{width:100%;border:1px solid #dce5df;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.row>*{min-width:0}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:46px;box-sizing:border-box;text-align:left;display:block}
+input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.tabs{display:flex;gap:7px;margin-bottom:12px}.tab{flex:1;background:#f0f4f1;color:var(--muted);padding:10px}.tab.active{background:var(--green);color:white}
+.hidden{display:none!important}.entry{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}
+.history-entry{padding:11px 10px;border-radius:10px;margin:6px 0;background:#fff;border:1px solid #f0e8e3}.history-entry.junichiro{background:#eef6ff}.history-entry.asami{background:#fff8df}
+.entry small{display:block;color:var(--muted);margin-top:3px}.money{white-space:nowrap;font-weight:700}.expense{color:var(--red)}.deposit{color:#222}.negative{color:var(--red)!important}
+.entry button{padding:5px 9px;margin-left:5px;font-size:12px;background:#f2f4f2;color:#59665f}
+.monthline{display:flex;align-items:center;justify-content:space-between;gap:8px}.monthline input{max-width:170px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}.chart-wrap{max-width:340px;margin:0 auto}.chart-wrap canvas{width:100%;display:block}.chart-legend{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-top:8px}.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.legend-dot{width:10px;height:10px;border-radius:50%;flex:none}.qrbox{display:flex;justify-content:center;align-items:center;min-height:40px;margin:12px 0;overflow:auto}
+#qr canvas,#qr img{max-width:100%;height:auto!important}
+textarea{min-height:100px;resize:vertical}
+footer{text-align:center;color:#a58d83;font-size:11px;padding:16px}
+
+.beko{width:124px;height:90px;background-image:var(--akabeko-image);background-size:contain;background-position:center;background-repeat:no-repeat;display:inline-block;flex:none;background-color:transparent;filter:none}
+.beko-sticker{width:46px;height:36px;background-image:var(--akabeko-image);background-size:contain;background-position:center;background-repeat:no-repeat;display:inline-block;flex:none;background-color:transparent;opacity:1}
+.section-title{display:flex;align-items:center;gap:8px}
+.section-title .beko-sticker{width:40px;height:30px}
+.balance{position:relative;overflow:hidden}
+.section{position:relative}
+.motif-row{display:flex;align-items:center;gap:7px}
+.motif-row .beko-sticker{width:48px;height:36px}
+@media(max-width:380px){.beko{width:90px;height:65px}.beko-sticker{width:42px;height:32px}.section-title .beko-sticker{width:34px;height:26px}}
+@media(max-width:380px){.amount{font-size:27px}.row{grid-template-columns:1fr}}
+
+/* 参考画像そのものを使い、以前の描き起こし装飾は無効化 */
+:root{--akabeko-image:url("data:image/png;base64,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")}
+.beko,.beko-sticker{display:inline-block;background-image:var(--akabeko-image);background-repeat:no-repeat;background-position:center;background-size:contain;flex:none}
+.beko{width:124px;height:90px;background-color:transparent;filter:none}
+.beko-sticker{width:46px;height:36px;opacity:.95}
+.section-title .beko-sticker{width:38px;height:30px}
+.balance:after,.section:before{content:none!important;display:none!important}
+@media(max-width:380px){.beko{width:90px;height:66px}.beko-sticker{width:40px;height:32px}.section-title .beko-sticker{width:34px;height:27px}}
+
+.rent-safety{border:2px solid #d9a09a;background:#fff;margin-top:12px}
+.rent-main{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 0}
+.rent-main strong{font-size:24px;color:#222}
+.rent-main span,.rent-detail{font-size:12px;color:var(--muted)}
+.rent-status{padding:10px 12px;border-radius:10px;background:#fff0ed;color:#9f302b;font-weight:700;font-size:14px}
+.rent-status.safe{background:#edf7ef;color:#34734a}
+.rent-status.warn{background:#fff3dc;color:#94621c}
+.rent-usable{margin-top:10px;padding:12px;border:1px solid #e8c7bf;border-radius:12px;background:#fff8f5;display:flex;flex-direction:column;gap:3px}
+.rent-usable span{font-size:12px;color:var(--muted)}
+.rent-usable strong{font-size:26px;line-height:1.25;color:#222}
+.rent-usable strong.negative{color:#b83232}
+.rent-usable small{font-size:11px;color:var(--muted)}
+
+.sheet-overlay{position:fixed;inset:0;background:#2a1c1888;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:650px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.sheet-head h2{font-size:16px;margin:0}.sheet-head button{padding:8px 14px}
+
+/* ===== 起動スプラッシュ ===== */
+#splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);animation:splashOut .55s ease 2.5s forwards}
+#splash .splash-beko{width:190px;height:184px;background:var(--akabeko-image) center/contain no-repeat;animation:bekoPop .8s cubic-bezier(.2,1.4,.4,1) both,bekoNod 1.6s ease-in-out .9s 1}
+#splash .splash-title{display:flex;font-size:34px;font-weight:800;color:#a8322d;letter-spacing:.08em}
+#splash .splash-title span{display:inline-block;opacity:0;transform:translateY(14px);animation:charIn .5s ease forwards}
+#splash .splash-sub{font-size:12px;color:var(--muted);opacity:0;animation:charIn .6s ease 1.5s forwards}
+@keyframes bekoPop{0%{opacity:0;transform:scale(.6) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bekoNod{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}}
+@keyframes charIn{to{opacity:1;transform:translateY(0)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash,#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash{animation-delay:.8s!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true" onclick="this.remove()"><div class="splash-beko"></div><div class="splash-title"><span style="animation-delay:0.70s">ふ</span><span style="animation-delay:0.82s">た</span><span style="animation-delay:0.94s">り</span><span style="animation-delay:1.06s">の</span><span style="animation-delay:1.18s">家</span><span style="animation-delay:1.30s">計</span><span style="animation-delay:1.42s">簿</span></div><div class="splash-sub">ふたりの生活費を、すっきり管理</div></div>
+<header><div class="header-inner"><div><h1>ふたりの家計簿</h1><p>ふたりの生活費を、すっきり管理</p></div>
+<span class="beko" role="img" aria-label="赤べこの写真イラスト"></span></div></header>
+<main>
+  <div id="saveWarn" class="hidden" style="background:#fff0ed;color:#9f302b;border:1px solid #e8c7bf;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:12px">⚠ このブラウザでは記録を保存できていません。ページを閉じると入力が消えます。Safari / Chrome で直接開いてください。</div>
+  <section class="section" id="cloudPanel">
+    <div class="section-title"><span class="beko-sticker" aria-hidden="true"></span><h2>2台のリアルタイム同期</h2></div>
+    <p class="note" id="cloudStatus">Supabaseの接続設定がまだ完了していません。</p>
+    <div id="cloudLoginFields">
+      <label>メールアドレス</label><input type="email" id="cloudEmail" autocomplete="username" placeholder="登録したメールアドレス">
+      <label>パスワード</label><input type="password" id="cloudPassword" autocomplete="current-password" placeholder="パスワード">
+      <button class="primary" style="width:100%;margin-top:10px" id="cloudLoginBtn" type="button" onclick="cloudSignIn()">ログインして同期を開始</button>
+    </div>
+    <button class="secondary hidden" style="width:100%;margin-top:8px" id="cloudLogoutBtn" type="button" onclick="cloudSignOut()">ログアウト</button>
+  </section>
+  <div class="actions">
+    <button class="primary" onclick="showForm('deposit')">入金</button>
+    <button class="secondary" onclick="showForm('expense')">支出</button>
+  </div>
+
+  <section class="balance">
+    <div class="monthline"><div class="label">共通口座の現在残高</div><button type="button" class="secondary" id="balToggle" style="padding:6px 12px;font-size:12px" onclick="toggleBalance()">金額を隠す</button></div>
+    <div class="amount" id="balance">¥0</div>
+    <div class="stats">
+      <div class="stat"><span class="label">今月の入金</span><strong id="monthDeposits">¥0</strong></div>
+      <div class="stat"><span class="label">今月の支出</span><strong id="monthExpenses">¥0</strong></div>
+    </div>
+  </section>
+
+  <section class="section rent-safety" id="rentSafety">
+    <div class="section-title"><h2>家賃の確保チェック</h2></div>
+    <div class="rent-main"><strong id="rentAmount">93,000円</strong><span>毎月27日引き落とし</span></div>
+    <div class="rent-status" id="rentStatus">共通口座の残高を確認しています…</div>
+    <div class="rent-detail" id="rentDetail">毎月23日までに家賃分を確保しましょう。</div>
+    <div class="rent-usable"><span>家賃を確保した後に使える金額</span><strong id="rentUsable">¥0</strong><small id="rentUsableNote">共通口座残高 − 家賃93,000円</small></div>
+  </section>
+
+  <section class="section hidden" id="formSection">
+    <div class="section-title"><span class="beko-sticker" aria-hidden="true"></span><h2 id="formTitle">支出を登録</h2></div>
+    <div class="tabs">
+      <button class="tab active" id="expenseTab" onclick="setType('expense')">支出</button>
+      <button class="tab" id="depositTab" onclick="setType('deposit')">入金</button>
+    </div>
+    <form id="entryForm">
+      <div class="row">
+        <div><label>日付</label><input type="date" id="date" required></div>
+        <div><label>金額（円）</label><input type="number" id="amountInput" min="1" step="1" placeholder="例：3000" required></div>
+      </div>
+      <label>だれが登録した？</label>
+      <input type="hidden" id="person" value="潤一郎">
+      <div class="choice-group people" role="group" aria-label="登録した人">
+        <button type="button" class="choice-btn person-j" data-choice="person" data-value="潤一郎" aria-pressed="true" onclick="selectChoice('person','潤一郎',this)"><span class="choice-icon">👨🏻</span>潤一郎</button>
+        <button type="button" class="choice-btn person-a" data-choice="person" data-value="麻美" aria-pressed="false" onclick="selectChoice('person','麻美',this)"><span class="choice-icon">👩🏻</span>麻美</button>
+      </div>
+      <div id="categoryArea">
+        <label>どこから支払った？</label>
+        <input type="hidden" id="paymentSource" value="共通口座">
+        <div class="choice-group sources" role="group" aria-label="支出元">
+          <button type="button" class="choice-btn source-bank" data-choice="paymentSource" data-value="共通口座" aria-pressed="true" onclick="selectChoice('paymentSource','共通口座',this)"><span class="choice-icon">🏦</span>共通口座</button>
+          <button type="button" class="choice-btn source-j" data-choice="paymentSource" data-value="潤一郎の財布" aria-pressed="false" onclick="selectChoice('paymentSource','潤一郎の財布',this)"><span class="choice-icon wallet-icon wallet-j" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.2c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v10.1c0 1.2-1 2.2-2.2 2.2H6.2C5 20.5 4 19.5 4 18.3V8.2Z" fill="currentColor"/><path d="M4.8 8.4c1.4-3 4-4.6 7.2-4.6s5.8 1.6 7.2 4.6" fill="none"/><path d="M4.5 9.2h15" fill="none" opacity=".65"/><path d="M10.2 9.1h3.6v2.2c0 .5-.4.9-.9.9h-1.8c-.5 0-.9-.4-.9-.9V9.1Z" fill="#f6d77a" stroke="#9b7936"/><path d="M6.5 13.5v4.2M17.5 13.5v4.2" fill="none" opacity=".35"/></svg></span>潤一郎の財布</button>
+          <button type="button" class="choice-btn source-a" data-choice="paymentSource" data-value="麻美の財布" aria-pressed="false" onclick="selectChoice('paymentSource','麻美の財布',this)"><span class="choice-icon wallet-icon wallet-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.2c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v10.1c0 1.2-1 2.2-2.2 2.2H6.2C5 20.5 4 19.5 4 18.3V8.2Z" fill="currentColor"/><path d="M4.8 8.4c1.4-3 4-4.6 7.2-4.6s5.8 1.6 7.2 4.6" fill="none"/><path d="M4.5 9.2h15" fill="none" opacity=".65"/><path d="M10.2 9.1h3.6v2.2c0 .5-.4.9-.9.9h-1.8c-.5 0-.9-.4-.9-.9V9.1Z" fill="#f6d77a" stroke="#9b7936"/><path d="M6.5 13.5v4.2M17.5 13.5v4.2" fill="none" opacity=".35"/></svg></span>麻美の財布</button>
+        </div>
+        <label>費目</label>
+        <select id="category">
+          <option>家賃</option><option>電気・ガス・水道</option><option>食費</option><option>日用品</option><option>交通費</option><option>通信費</option><option>家具・家電</option><option>娯楽・レジャー</option><option>医療費</option><option value="その他">その他（自由入力）</option>
+        </select>
+        <div id="customArea" class="hidden"><label>その他の項目名</label><input id="customCategory" maxlength="30" placeholder="例：駐車場代、外食など"></div>
+      </div>
+      <label>メモ（任意）</label><input id="memo" maxlength="80" placeholder="内容など">
+      <div class="actions" style="margin-bottom:0"><button type="button" class="secondary" onclick="hideForm()">キャンセル</button><button type="submit" class="primary">登録する</button></div>
+    </form>
+  </section>
+
+  <section class="section">
+    <div class="monthline"><div class="section-title"><span class="beko-sticker" aria-hidden="true"></span><h2 style="margin:0">月ごとの集計</h2></div><input type="month" id="monthPicker"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="stat"><span class="label">入金合計</span><strong id="sumDeposit">¥0</strong></div>
+      <div class="stat"><span class="label">支出合計</span><strong id="sumExpense">¥0</strong></div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="monthline" style="margin-bottom:8px"><div class="label">財布・口座別の支出</div><div class="tabs" style="margin:0;min-width:150px"><button type="button" id="walletModeMonth" class="tab active" onclick="setWalletSummaryMode('month')">今月</button><button type="button" id="walletModeAll" class="tab" onclick="setWalletSummaryMode('all')">全期間</button></div></div>
+      <div class="stats" style="grid-template-columns:1fr 1fr">
+        <div class="stat" style="background:#eef6ff"><span class="label">🔵 潤一郎の財布から</span><strong id="walletJunichiro">¥0</strong></div>
+        <div class="stat" style="background:#fff8df"><span class="label">🩷 麻美の財布から</span><strong id="walletAsami">¥0</strong></div>
+      </div>
+      <div class="stat" style="margin-top:8px;background:#fff4ee">
+        <span class="label">💡 2人の財布の支出差額</span>
+        <strong id="walletDifference">¥0</strong>
+        <p class="note" id="walletDifferenceNote" style="margin:4px 0 0">2人の支出は同じです。</p>
+      </div>
+      <div class="stat" style="margin-top:8px"><span class="label">🏠 共通口座からの支出</span><strong id="walletBank">¥0</strong></div>
+      <div class="stat" style="margin-top:8px"><span class="label">財布・口座からの支出合計</span><strong id="walletTotal">¥0</strong></div>
+      <p class="note" id="walletSummaryNote" style="margin:7px 0 0">選択中の月の支出を支出元ごとに集計します。</p>
+    </div>
+    <div id="categorySummary" style="margin-top:12px"></div>
+    <div class="label" style="margin:16px 0 8px">支出の内訳グラフ</div>
+    <div class="chart-wrap"><canvas id="categoryChart" height="230" aria-label="費目別支出の円グラフ"></canvas></div>
+    <div id="chartLegend" class="chart-legend"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="beko-sticker" aria-hidden="true"></span><h2>取引履歴</h2></div>
+    <div id="history"><p class="note">まだ登録がありません。</p></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><span class="beko-sticker" aria-hidden="true"></span><h2>2人でデータを共有</h2></div>
+    <div class="row">
+      <button class="primary" onclick="openQrMenu()">QRコードで共有</button>
+      <button class="primary" onclick="openLineMenu()">LINEで共有</button>
+    </div>
+    <button class="secondary" style="width:100%;margin-top:10px" onclick="openBackupMenu()">バックアップ（書き出し・読み込み）</button>
+  </section>
+  <footer>個人の給料などの収入は記録せず、共通口座への入金と生活費だけを管理します。</footer>
+</main>
+<div id="budgetSheet" class="sheet-overlay hidden" onclick="if(event.target===this)closeBudgetMenu()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="予算を設定">
+    <div class="sheet-head"><h2>費目ごとの月の予算</h2><button class="secondary" onclick="closeBudgetMenu()">閉じる</button></div>
+    <p class="note">毎月の予算を費目ごとに入力してください（円）。空欄にすると予算なしになります。設定した予算は、データ共有でもう一方にも届きます。</p>
+    <div id="budgetFields"></div>
+    <button class="primary" style="width:100%;margin-top:16px" onclick="saveBudgets()">保存する</button>
+  </div>
+</div>
+<div id="backupSheet" class="sheet-overlay hidden" onclick="if(event.target===this)closeBackupMenu()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="バックアップ">
+    <div class="sheet-head"><h2>バックアップ</h2><button class="secondary" onclick="closeBackupMenu()">閉じる</button></div>
+    <p class="note">バックアップファイルは、この端末の記録を保存するためのものです。Supabaseにログインしている間は、記録・予算設定が2台で自動同期されます。大切なデータは定期的にバックアップを書き出してください。</p>
+    <button class="primary" style="width:100%" onclick="exportBackup()">① バックアップファイルを書き出す</button>
+    <p class="note" id="backupLast"></p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <label>② バックアップファイルを読み込む</label>
+    <input type="file" id="backupFile" accept=".json,application/json">
+    <p class="note">新しいスマホで、受け取ったJSONファイルを選んでください。読み込みは既存データとの統合方式です。今ある記録を一括削除することはありません。</p>
+    <p class="note" id="backupStatus" aria-live="polite"></p>
+  </div>
+</div>
+<div id="qrSheet" class="sheet-overlay hidden" onclick="if(event.target===this)closeQrMenu()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="QRコードで共有">
+    <div class="sheet-head"><h2>QRコードで共有</h2><button class="secondary" onclick="closeQrMenu()">閉じる</button></div>
+    <p class="note">QRコード共有は手動でデータを渡すための予備機能です。通常はSupabaseログイン後の自動同期を利用してください。</p>
+    <button class="primary" style="width:100%" onclick="makeQR()">共有用QRコードを作る</button>
+    <div id="qr" class="qrbox"></div>
+    <p class="note" id="qrStatus"></p>
+    <button class="secondary" style="width:100%;margin-top:5px" onclick="document.getElementById('scanArea').classList.toggle('hidden')">QRコードを読み込む</button>
+    <div id="scanArea" class="hidden">
+      <p class="note">相手のQRコードをカメラで読み取るか、QRの内容を貼り付けてください。読み込み後は既存データと統合し、同じ取引の二重登録を防ぎます。</p>
+      <button class="secondary" style="width:100%" onclick="startScan()">カメラで読み取る</button>
+      <video id="video" playsinline class="hidden" style="width:100%;margin-top:10px;border-radius:12px"></video>
+      <label>または共有データを貼り付け</label>
+      <textarea id="importText" placeholder="共有データをここに貼り付け"></textarea>
+      <button class="primary" style="width:100%" onclick="importData()">データを統合する</button>
+    </div>
+  </div>
+</div>
+<div id="lineSheet" class="sheet-overlay hidden" onclick="if(event.target===this)closeLineMenu()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="LINEで暗号化して共有">
+    <div class="sheet-head"><h2>LINEで暗号化して共有</h2><button class="secondary" onclick="closeLineMenu()">閉じる</button></div>
+    <p class="note">家計データを暗号化した文字列にして、LINEで送り合えます。2人で同じ合言葉を決め、相手にも別の方法で伝えてください。LINEに送る内容だけでは中身を読めません。</p>
+    <label>2人で決めた合言葉</label>
+    <input type="password" id="linePassword" autocomplete="off" placeholder="2人だけが知っている合言葉（12文字以上推奨）">
+    <button class="primary" style="width:100%;margin-top:10px" onclick="makeEncryptedShare()">暗号化してLINE送信用データを作る</button>
+    <label>暗号化データ（コピーしてLINEに送信）</label>
+    <textarea id="encryptedText" placeholder="ここに暗号化データが表示されます" readonly></textarea>
+    <button class="secondary" style="width:100%;margin-top:7px" onclick="copyEncrypted()">暗号化データをコピー</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <label>相手からLINEで受け取った暗号化データ</label>
+    <textarea id="receivedEncrypted" placeholder="LINEで受け取った文字列を貼り付け"></textarea>
+    <button class="primary" style="width:100%;margin-top:7px" onclick="decryptAndImport()">復号して家計簿に統合</button>
+    <p class="note" id="lineStatus"></p>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Supabase接続設定：新しいSupabaseプロジェクト作成後、URLと公開用 anon/publishable keyを設定します。
+const SUPABASE_URL='https://ijtlnopraypalyjyoskr.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_tTM9jBC0eDkRmdwX2d3P_A_-r1uiqQk';
+const HOUSEHOLD_ID='7a2e9f41-6c83-4b15-9d20-51f8a3c7e642';
+let supabaseClient=null, cloudUser=null, cloudChannel=null, cloudSaveTimer=null, applyingCloudState=false;
+function cloudConfigured(){return SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('YOUR_') && window.supabase;}
+function setCloudStatus(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
+function initCloud(){
+ if(!cloudConfigured()){setCloudStatus('Supabaseの接続設定がまだ完了していません。設定後に2台同期を使えます。');return;}
+ try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);setCloudStatus('Supabaseに接続できます。メールアドレスとパスワードでログインしてください。');
+  supabaseClient.auth.onAuthStateChange((event,session)=>{cloudUser=session?.user||null;updateCloudUI();if(event==='SIGNED_IN')loadCloudState();if(event==='SIGNED_OUT'){if(cloudChannel){supabaseClient.removeChannel(cloudChannel);cloudChannel=null;}setCloudStatus('ログアウトしました。');}});
+  supabaseClient.auth.getSession().then(({data})=>{cloudUser=data.session?.user||null;updateCloudUI();if(cloudUser)loadCloudState();});
+ }catch(e){setCloudStatus('Supabaseの初期化に失敗しました。URLと公開キーを確認してください。');}
+}
+function updateCloudUI(){const logged=!!cloudUser;document.getElementById('cloudLoginFields').classList.toggle('hidden',logged);document.getElementById('cloudLogoutBtn').classList.toggle('hidden',!logged);if(logged)setCloudStatus('ログイン中：'+(cloudUser.email||'アカウント')+'。同期を準備しています…');}
+async function cloudSignIn(){
+ if(!supabaseClient){alert('Supabase接続設定がまだです。');return;}
+ const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;
+ if(!email||!password){alert('メールアドレスとパスワードを入力してください。');return;}
+ const btn=document.getElementById('cloudLoginBtn');btn.disabled=true;btn.textContent='ログイン中…';
+ try{const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;document.getElementById('cloudPassword').value='';}
+ catch(e){console.error('Supabase login error',e);const raw=(e&&e.message)?e.message:String(e);const detail='【詳細】'+raw+(e&&e.status?'（status '+e.status+'）':'')+(e&&e.code?'（code '+e.code+'）':'');let hint='ログインできませんでした。';
+  if(/invalid login credentials/i.test(raw))hint='メールアドレスまたはパスワードが違います（またはSupabaseにそのユーザーが存在しません）。';
+  else if(/email not confirmed/i.test(raw))hint='メールアドレスの認証が完了していません。';
+  else if(/failed to fetch|network|load failed/i.test(raw))hint='Supabaseに接続できません。通信環境、またはSupabaseのURL設定を確認してください。';
+  else if(/invalid api key|apikey/i.test(raw))hint='公開キー（Publishable Key）が正しくありません。';
+  else if(/rate limit|too many/i.test(raw))hint='試行回数が多すぎます。しばらく待ってからもう一度お試しください。';
+  alert(hint+'\n\n'+detail);setCloudStatus('ログイン失敗：'+hint+' '+detail);}
+ finally{btn.disabled=false;btn.textContent='ログインして同期を開始';}
+}
+async function cloudSignOut(){if(supabaseClient)await supabaseClient.auth.signOut();}
+function cloudMerge(state){
+ // クラウドの内容を端末のデータに「統合」する（端末側の記録は消さない）。端末側にクラウドより新しい/未登録の記録があれば true を返す。
+ if(!state||typeof state!=='object')return false;
+ const cr=Array.isArray(state.records)?state.records:[];
+ const cb=(state.budgets&&typeof state.budgets==='object'&&!Array.isArray(state.budgets))?state.budgets:{};
+ applyingCloudState=true;
+ try{mergePayload(JSON.stringify({app:'futari-kakeibo',version:1,records:cr,budgets:cb}));}
+ finally{applyingCloudState=false;}
+ const cm=new Map(cr.filter(r=>r&&r.id).map(r=>[r.id,r]));
+ let up=records.some(r=>{const c=cm.get(r.id);return !c||(r.updatedAt||0)>(c.updatedAt||0);});
+ if(!up)up=Object.entries(budgets).some(([k,b])=>{const c=cb[k];return !c||((b&&b.updatedAt)||0)>((c&&c.updatedAt)||0);});
+ return up;
+}
+function applyCloudState(state){if(!state||typeof state!=='object')return;applyingCloudState=true;records=Array.isArray(state.records)?state.records:[];budgets=state.budgets&&typeof state.budgets==='object'&&!Array.isArray(state.budgets)?state.budgets:{};try{localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(BUDGET_KEY,JSON.stringify(budgets));}catch(e){}applyingCloudState=false;render();}
+async function loadCloudState(){
+ if(!supabaseClient||!cloudUser)return;
+ try{
+  const {data,error}=await supabaseClient.from('household_state').select('state').eq('id','main').eq('household_id',HOUSEHOLD_ID).maybeSingle();
+  if(error)throw error;
+  if(data&&data.state){const up=cloudMerge(data.state);if(up)await writeCloudState();ensureAutoRent();setCloudStatus('☁ 2台同期中：最新データを統合しました。');}
+  else {await writeCloudState();setCloudStatus('☁ 同期を開始しました。現在の端末データを共有データとして登録しました。');}
+  if(cloudChannel)supabaseClient.removeChannel(cloudChannel);
+  cloudChannel=supabaseClient.channel('household-state-'+HOUSEHOLD_ID).on('postgres_changes',{event:'UPDATE',schema:'public',table:'household_state',filter:'id=eq.main'},payload=>{if(payload.new?.household_id===HOUSEHOLD_ID&&payload.new?.state){const up=cloudMerge(payload.new.state);if(up)writeCloudState();setCloudStatus('☁ 2台同期中：相手の更新を反映しました。');}}).subscribe(status=>{if(status==='SUBSCRIBED')setCloudStatus('☁ 2台同期中：この端末の変更は自動で共有されます。');});
+ }catch(e){setCloudStatus('同期エラー：'+((e&&e.message)?e.message:'Supabaseのテーブル・権限設定を確認してください。'));console.error(e);}
+}
+async function writeCloudState(){if(!supabaseClient||!cloudUser||applyingCloudState)return;const state={records,budgets};const {error}=await supabaseClient.from('household_state').upsert({id:'main',household_id:HOUSEHOLD_ID,state,updated_at:new Date().toISOString()},{onConflict:'id'});if(error){setCloudStatus('保存エラー：'+(error.message||'ネット接続またはSupabaseの権限設定を確認してください。'));console.error(error);}else setCloudStatus('☁ 保存しました。2台で同期中です。');}
+function scheduleCloudSave(){if(!cloudUser||applyingCloudState)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(writeCloudState,350);}
+const KEY='couple_budget_local_v1';
+let records=[];
+const BUDGET_KEY='couple_budget_budgets_v1';
+let budgets={};
+let currentType='expense';
+let editingId=null;
+const HIDE_KEY='couple_budget_hide_balance';
+let hideBal=false;
+try{hideBal=localStorage.getItem(HIDE_KEY)==='1';}catch(e){}
+const MASK='¥ ••••••';
+function toggleBalance(){hideBal=!hideBal;try{localStorage.setItem(HIDE_KEY,hideBal?'1':'0');}catch(e){}render();}
+let stream=null;
+const yen=n=>hideBal?MASK:'¥'+Number(n||0).toLocaleString('ja-JP');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function load(){try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[];}catch(e){records=[];}records.forEach(r=>{if(typeof r.updatedAt!=='number')r.updatedAt=0;});
+ try{const b=JSON.parse(localStorage.getItem(BUDGET_KEY)||'{}');budgets=(b&&typeof b==='object'&&!Array.isArray(b))?b:{};}catch(e){budgets={};}}
+let saveFailed=false;
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(BUDGET_KEY,JSON.stringify(budgets));saveFailed=false;}
+ catch(e){
+  if(!saveFailed)alert('このブラウザでは記録を保存できません。画面には反映されますが、ページを閉じると消えます。\nSafari / Chrome などで直接開き、プライベートブラウズやアプリ内ブラウザ(LINE等)を避けてください。');
+  saveFailed=true;
+ }
+ render();
+ const w=document.getElementById('saveWarn');if(w)w.classList.toggle('hidden',!saveFailed);
+ scheduleCloudSave();
+}
+function showForm(type){editingId=null;document.querySelector('.tabs').classList.remove('hidden');document.getElementById('formSection').classList.remove('hidden');setType(type);document.getElementById('date').value=today();document.getElementById('amountInput').value='';document.getElementById('memo').value='';document.getElementById('customCategory').value='';selectChoice('person','潤一郎');selectChoice('paymentSource','共通口座');document.getElementById('formSection').scrollIntoView({behavior:'smooth'});}
+function hideForm(){editingId=null;document.getElementById('formSection').classList.add('hidden');}
+function editRecord(id){
+ const r=records.find(x=>x.id===id&&!x.deleted);if(!r)return;
+ editingId=id;
+ document.getElementById('formSection').classList.remove('hidden');
+ setType(r.type);
+ document.querySelector('.tabs').classList.add('hidden');
+ document.getElementById('formTitle').textContent='記録を編集';
+ document.getElementById('date').value=r.date||today();
+ document.getElementById('amountInput').value=r.amount;
+ selectChoice('person',r.person||'潤一郎');
+ document.getElementById('memo').value=r.memo||'';
+ document.getElementById('customCategory').value='';
+ if(r.type==='expense'){
+  selectChoice('paymentSource',r.paymentSource||'共通口座');
+  const sel=document.getElementById('category');
+  const known=[...sel.options].some(o=>o.value===r.category&&o.value!=='その他');
+  if(known){sel.value=r.category;}else{sel.value='その他';document.getElementById('customCategory').value=r.category;}
+  document.getElementById('customArea').classList.toggle('hidden',sel.value!=='その他');
+ }
+ document.getElementById('formSection').scrollIntoView({behavior:'smooth'});
+}
+function setType(type){currentType=type;document.getElementById('formTitle').textContent=type==='deposit'?'共通口座に入金':'支出を登録';document.getElementById('expenseTab').classList.toggle('active',type==='expense');document.getElementById('depositTab').classList.toggle('active',type==='deposit');document.getElementById('categoryArea').classList.toggle('hidden',type==='deposit');}
+function selectChoice(id,value,clicked){const input=document.getElementById(id);if(!input)return;input.value=value;document.querySelectorAll('[data-choice=\"'+id+'\"]').forEach(btn=>{const active=btn.dataset.value===value;btn.setAttribute('aria-pressed',active?'true':'false');});}
+document.getElementById('category').addEventListener('change',e=>document.getElementById('customArea').classList.toggle('hidden',e.target.value!=='その他'));
+document.getElementById('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();try{const amount=Math.floor(Number(document.getElementById('amountInput').value));if(!amount||amount<1)return;
+ let category='共通口座への入金';
+ if(currentType==='expense'){category=document.getElementById('category').value;if(category==='その他'){category=document.getElementById('customCategory').value.trim();if(!category){alert('その他の項目名を入力してください');return;}}}
+ const paymentSource=currentType==='expense'?document.getElementById('paymentSource').value:'共通口座';
+ const fields={type:currentType,date:document.getElementById('date').value,amount,person:document.getElementById('person').value,category,paymentSource,memo:document.getElementById('memo').value.trim(),updatedAt:Date.now()};
+ if(editingId){const t=records.find(x=>x.id===editingId);if(t)Object.assign(t,fields);}
+ else records.push(Object.assign({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()},fields));
+ save();hideForm();
+ }catch(err){alert('登録できませんでした：'+(err&&err.message?err.message:err));}
+});
+let walletSummaryMode='month';
+function setWalletSummaryMode(mode){walletSummaryMode=mode;render();}
+function renderWalletSummary(monthExpenses,allExpenses,month){
+ const rows=walletSummaryMode==='all'?allExpenses:monthExpenses;
+ const sourceOf=r=>r.paymentSource||'共通口座';
+ const totalFor=source=>rows.filter(r=>sourceOf(r)===source).reduce((n,r)=>n+Number(r.amount||0),0);
+ const j=totalFor('潤一郎の財布'),a=totalFor('麻美の財布'),b=totalFor('共通口座');
+ document.getElementById('walletJunichiro').textContent=yen(j);
+ document.getElementById('walletAsami').textContent=yen(a);
+ document.getElementById('walletBank').textContent=yen(b);
+ document.getElementById('walletTotal').textContent=yen(j+a+b);
+ const diff=Math.abs(j-a);
+ document.getElementById('walletDifference').textContent=yen(diff);
+ const differenceNote=document.getElementById('walletDifferenceNote');
+ differenceNote.textContent=diff===0?'2人の支出は同じです。':
+   (j>a?'潤一郎の方が':'麻美の方が')+' '+yen(diff)+' 多く支出しています。';
+ differenceNote.style.color=diff===0?'#666':(j>a?'#2878c8':'#b58a00');
+ differenceNote.style.fontWeight=diff===0?'normal':'700';
+ document.getElementById('walletModeMonth').classList.toggle('active',walletSummaryMode==='month');
+ document.getElementById('walletModeAll').classList.toggle('active',walletSummaryMode==='all');
+ document.getElementById('walletSummaryNote').textContent=walletSummaryMode==='all'?'登録されている全期間の支出を集計しています。':'選択中の月（'+month+'）の支出を支出元ごとに集計しています。';
+}
+function render(){
+ const month=document.getElementById('monthPicker').value||today().slice(0,7);
+ const live=records.filter(r=>!r.deleted);
+ const deposits=live.filter(r=>r.type==='deposit'),expenses=live.filter(r=>r.type==='expense');
+ const sum=a=>a.reduce((s,r)=>s+Number(r.amount),0);
+ // 共通口座の残高は、共通口座への入金と共通口座からの支出だけで計算
+ const bankExpenses=expenses.filter(r=>(r.paymentSource||'共通口座')==='共通口座');
+ const bankBalance=sum(deposits)-sum(bankExpenses);
+ const balanceEl=document.getElementById('balance');
+ balanceEl.textContent=hideBal?MASK:yen(bankBalance);
+ document.getElementById('balToggle').textContent=hideBal?'金額を表示':'金額を隠す';
+ balanceEl.classList.toggle('negative',bankBalance<0);
+ // 家賃を取り分けた後に自由に使える金額も表示（不足時はマイナスで表示）
+ const thisMonth=today().slice(0,7);
+ const rentTxt=hideBal?'家賃':'家賃93,000円';
+ const rentPaid=bankExpenses.some(r=>r.category==='家賃'&&(r.date||'').startsWith(thisMonth));
+ const afterRent=rentPaid?bankBalance:bankBalance-93000;
+ const usable=document.getElementById('rentUsable');
+ usable.textContent=hideBal?MASK:yen(afterRent);
+ usable.classList.toggle('negative',afterRent<0);
+ document.getElementById('rentUsableNote').textContent=rentPaid?'今月の家賃は支払い済みのため、残高がそのまま使えます':(afterRent>=0?rentTxt+'を確保した後の残額です':(hideBal?'家賃を確保するには入金が必要です':'家賃を確保するには、あと'+yen(Math.abs(afterRent))+'必要です'));
+ const now=new Date(), day=now.getDate();
+ const status=document.getElementById('rentStatus'), detail=document.getElementById('rentDetail');
+ const shortfall=Math.max(0,93000-bankBalance);
+ const balTxt=yen(bankBalance);
+ document.getElementById('rentAmount').textContent=hideBal?MASK:'93,000円';
+ if(rentPaid){
+   status.className='rent-status safe';
+   status.textContent='✓ 今月の家賃は支払い済みです';
+   detail.textContent='共通口座の計算上の残高：'+balTxt+'。今月分の家賃は登録済みです。';
+ }else if(bankBalance>=93000){
+   status.className='rent-status safe';
+   status.textContent='✓ '+rentTxt+'を確保できています';
+   detail.textContent='共通口座の計算上の残高：'+balTxt+'。27日の引き落としに向けた家賃分は確保済みです。';
+ }else{
+   status.className='rent-status '+(day<=23?'warn':'');
+   status.textContent=hideBal?'家賃分の入金が必要です':'あと'+yen(shortfall)+'の入金が必要です';
+   detail.textContent='共通口座の計算上の残高：'+balTxt+(hideBal?'。毎月23日までに家賃分を確保してください。':'。毎月23日までに93,000円以上を確保してください。');
+ }
+ const md=deposits.filter(r=>r.date.startsWith(today().slice(0,7))),me=expenses.filter(r=>r.date.startsWith(today().slice(0,7)));
+ document.getElementById('monthDeposits').textContent=yen(sum(md));document.getElementById('monthExpenses').textContent=yen(sum(me));
+ const ds=deposits.filter(r=>r.date.startsWith(month)),es=expenses.filter(r=>r.date.startsWith(month));
+ document.getElementById('sumDeposit').textContent=yen(sum(ds));document.getElementById('sumExpense').textContent=yen(sum(es));
+ renderWalletSummary(es,expenses,month);
+ const groups={};es.forEach(r=>groups[r.category]=(groups[r.category]||0)+Number(r.amount));
+ const groupRows=Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+ renderCategorySummary(groups,groupRows);
+ drawCategoryChart(groupRows);
+ const sorted=[...live].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ document.getElementById('history').innerHTML=sorted.length?sorted.map(r=>`<div class="entry history-entry ${r.person==='潤一郎'?'junichiro':r.person==='麻美'?'asami':''}"><div><strong>${escapeHTML(r.category)}</strong><small>${escapeHTML(r.date)} ・ ${escapeHTML(r.person)}${r.type==='expense'?' ・ 支出元：'+escapeHTML(r.paymentSource||'共通口座'):''}${r.memo?' ・ '+escapeHTML(r.memo):''}</small></div><div style="text-align:right"><div class="money ${r.type==='deposit'?'deposit':'expense'}">${r.type==='deposit'?'+':'−'}${yen(r.amount)}</div><button onclick="editRecord('${r.id}')">編集</button><button onclick="removeRecord('${r.id}')">削除</button></div></div>`).join(''):'<p class="note">まだ登録がありません。</p>';
+}
+
+function drawCategoryChart(rows){
+ const canvas=document.getElementById('categoryChart'), legend=document.getElementById('chartLegend');
+ if(!canvas)return;
+ const cssWidth=Math.max(260,canvas.parentElement.clientWidth||300), dpr=window.devicePixelRatio||1;
+ canvas.width=cssWidth*dpr;canvas.height=230*dpr;canvas.style.height='230px';
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,cssWidth,230);
+ const colors=['#c43b32','#e78a4b','#e7bd62','#8d9b63','#6e9c91','#7295b5','#a58ab5','#d47b91','#a77a5c','#8d7770'];
+ const total=rows.reduce((s,r)=>s+r[1],0);
+ if(!total){ctx.fillStyle='#9a8981';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('支出データがありません',cssWidth/2,118);legend.innerHTML='';return;}
+ let angle=-Math.PI/2;const cx=cssWidth/2,cy=112,r=88;
+ rows.forEach(([name,value],i)=>{const next=angle+value/total*Math.PI*2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,next);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();angle=next;});
+ ctx.beginPath();ctx.arc(cx,cy,48,0,Math.PI*2);ctx.fillStyle='#fffaf3';ctx.fill();
+ ctx.fillStyle='#88736d';ctx.textAlign='center';ctx.font='12px sans-serif';ctx.fillText('支出合計',cx,cy-5);
+ ctx.fillStyle='#382a27';ctx.font='bold 16px sans-serif';ctx.fillText(yen(total),cx,cy+18);
+ legend.innerHTML=rows.map(([name,value],i)=>`<div class="legend-item"><span class="legend-dot" style="background:${colors[i%colors.length]}"></span><span>${escapeHTML(name)}　${Math.round(value/total*100)}%</span></div>`).join('');
+}
+window.addEventListener('resize',()=>render());
+
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function removeRecord(id){if(confirm('この記録を削除しますか？')){const r=records.find(x=>x.id===id);if(r){r.deleted=true;r.updatedAt=Date.now();}save();}}
+document.getElementById('monthPicker').value=today().slice(0,7);document.getElementById('monthPicker').addEventListener('change',render);
+function makeQR(){
+ const payload=JSON.stringify(buildPayload());
+ const box=document.getElementById('qr');box.innerHTML='';
+ document.getElementById('qrStatus').textContent='';
+ if(payload.length>2500){document.getElementById('qrStatus').textContent='データ量が多く、1つのQRコードに収まりません。下の共有データをコピーして相手に送る方法を使ってください。';document.getElementById('importText').value=payload;return;}
+ if(typeof QRCode==='undefined'){document.getElementById('qrStatus').textContent='QR生成ライブラリを読み込めませんでした。通信環境を確認してください。';return;}
+ new QRCode(box,{text:payload,width:250,height:250,correctLevel:QRCode.CorrectLevel.L});
+ document.getElementById('qrStatus').textContent='相手のスマホでこのQRコードを読み取ってください。';
+ document.getElementById('importText').value=payload;
+}
+
+function budgetOf(cat){const b=budgets[cat];return b&&b.amount>0?b.amount:0;}
+function renderCategorySummary(groups,groupRows){
+ const box=document.getElementById('categorySummary');
+ const head='<div class="monthline" style="margin:12px 0 5px"><div class="label">費目別の支出</div><button type="button" class="secondary" style="padding:6px 12px;font-size:12px" onclick="openBudgetMenu()">予算を設定</button></div>';
+ const cats=new Set(Object.keys(groups));
+ Object.keys(budgets).forEach(k=>{if(budgetOf(k))cats.add(k);});
+ if(!cats.size){box.innerHTML=head+'<p class="note">この月の支出はありません。</p>';return;}
+ const order=[...cats].sort((a,b)=>(groups[b]||0)-(groups[a]||0));
+ let totalSpent=0,totalBudget=0;
+ const rows=order.map(k=>{
+  const v=groups[k]||0,bg=budgetOf(k);
+  if(!bg)return `<div class="entry"><span>${escapeHTML(k)}</span><strong>${yen(v)}</strong></div>`;
+  totalSpent+=v;totalBudget+=bg;
+  const pct=Math.round(v/bg*100),color=pct>100?'#c43b32':pct>=80?'#e7bd62':'#6e9c91';
+  const note=v>bg?`<span style="color:#b83232;font-weight:700">${yen(v-bg)} オーバー</span>`:`残り ${yen(bg-v)}`;
+  return `<div style="padding:11px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px"><span>${escapeHTML(k)}</span><strong>${yen(v)} <span style="font-weight:500;color:var(--muted);font-size:12px">/ ${yen(bg)}</span></strong></div><div style="height:8px;border-radius:5px;background:var(--line);margin:7px 0 4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:${color}"></div></div><div class="note" style="margin:0">${pct}%・${note}</div></div>`;
+ }).join('');
+ const total=totalBudget?`<div class="note" style="margin-top:10px">予算を設定した費目の合計：${yen(totalSpent)} / ${yen(totalBudget)}</div>`:'';
+ box.innerHTML=head+rows+total;
+}
+function openBudgetMenu(){
+ const base=[...document.querySelectorAll('#category option')].map(o=>o.value).filter(v=>v!=='その他');
+ const extra=new Set();
+ records.filter(r=>!r.deleted&&r.type==='expense'&&r.category&&!base.includes(r.category)).forEach(r=>extra.add(r.category));
+ Object.keys(budgets).forEach(k=>{if(budgetOf(k)&&!base.includes(k))extra.add(k);});
+ const list=[...base,...extra];
+ document.getElementById('budgetFields').innerHTML=list.map(k=>`<label>${escapeHTML(k)}</label><input type="number" inputmode="numeric" min="0" step="1" data-cat="${escapeHTML(k)}" value="${budgetOf(k)||''}" placeholder="未設定">`).join('');
+ document.getElementById('budgetSheet').classList.remove('hidden');document.body.style.overflow='hidden';
+}
+function closeBudgetMenu(){document.getElementById('budgetSheet').classList.add('hidden');document.body.style.overflow='';}
+function saveBudgets(){
+ let changed=0;
+ document.querySelectorAll('#budgetFields input').forEach(inp=>{
+  const cat=inp.dataset.cat,val=inp.value===''?0:Math.max(0,Math.floor(Number(inp.value)||0));
+  if(val!==budgetOf(cat)){budgets[cat]={amount:val,updatedAt:Date.now()};changed++;}
+ });
+ closeBudgetMenu();if(changed)save();
+}
+function buildPayload(){return{app:'futari-kakeibo',version:1,records,budgets};}
+function mergePayload(raw){
+ let data=JSON.parse(raw);if(data.app!=='futari-kakeibo'||!Array.isArray(data.records))throw new Error('共有データの形式が違います。');
+ const byId=new Map(records.map(r=>[r.id,r]));let changed=0;
+ data.records.forEach(r=>{
+  if(!r||!r.id||!['deposit','expense'].includes(r.type)||!(Number(r.amount)>0))return;
+  const inc=Object.assign({},r,{updatedAt:typeof r.updatedAt==='number'?r.updatedAt:0});
+  const cur=byId.get(inc.id);
+  if(!cur){records.push(inc);byId.set(inc.id,inc);changed++;}
+  else if(inc.updatedAt>(cur.updatedAt||0)){Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,inc);changed++;}
+ });
+ if(data.budgets&&typeof data.budgets==='object'&&!Array.isArray(data.budgets)){
+  Object.entries(data.budgets).forEach(([cat,b])=>{
+   if(!b||typeof b.amount!=='number'||!(b.amount>=0))return;
+   const ts=typeof b.updatedAt==='number'?b.updatedAt:0,cur=budgets[cat];
+   if(!cur||ts>(cur.updatedAt||0)){budgets[cat]={amount:Math.floor(b.amount),updatedAt:ts};changed++;}
+  });
+ }
+ save();return changed;
+}
+function importData(){try{const n=mergePayload(document.getElementById('importText').value.trim());alert(n+'件の追加・更新・削除を統合しました。');}catch(e){alert('読み込みできませんでした。共有データを確認してください。');}}
+async function startScan(){
+ const video=document.getElementById('video');
+ if(!('BarcodeDetector' in window)){alert('このブラウザはカメラQR読み取りに対応していません。共有データを貼り付ける方法をご利用ください。');return;}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  video.srcObject=stream;video.classList.remove('hidden');await video.play();
+  const detector=new BarcodeDetector({formats:['qr_code']});
+  const scan=async()=>{if(!stream)return;try{const codes=await detector.detect(video);if(codes.length){document.getElementById('importText').value=codes[0].rawValue;stopScan();const n=mergePayload(codes[0].rawValue);alert(n+'件の追加・更新・削除を統合しました。');return;}}catch(e){}requestAnimationFrame(scan);};
+  scan();
+ }catch(e){alert('カメラを起動できませんでした。カメラの使用を許可してください。');}
+}
+function stopScan(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}document.getElementById('video').classList.add('hidden');}
+
+// LINE共有用：Web Crypto APIでAES-GCM暗号化。GitHub Pages等のHTTPS環境で利用。
+function bytesToB64(bytes){let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin);}
+function b64ToBytes(value){const bin=atob(value);return Uint8Array.from(bin,c=>c.charCodeAt(0));}
+async function deriveShareKey(password,salt){
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function makeEncryptedShare(){
+ const status=document.getElementById('lineStatus');
+ try{
+  if(!crypto.subtle)throw new Error('暗号化機能を使えません。HTTPSで開いてください。');
+  const password=document.getElementById('linePassword').value;
+  if(password.length<12)throw new Error('合言葉は12文字以上にしてください。');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveShareKey(password,salt);
+  const plain=new TextEncoder().encode(JSON.stringify(buildPayload()));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+  const packageData={app:'futari-kakeibo-encrypted',version:1,salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(cipher))};
+  document.getElementById('encryptedText').value=JSON.stringify(packageData);
+  status.textContent='暗号化しました。この文字列をコピーしてLINEで送ってください。合言葉はLINEの同じメッセージには書かず、別の方法で伝えてください。';
+ }catch(e){status.textContent=e.message||'暗号化に失敗しました。';}
+}
+async function decryptAndImport(){
+ const status=document.getElementById('lineStatus');
+ try{
+  if(!crypto.subtle)throw new Error('暗号化機能を使えません。HTTPSで開いてください。');
+  const password=document.getElementById('linePassword').value;
+  if(password.length<12)throw new Error('2人で決めた12文字以上の合言葉を入力してください。');
+  const pack=JSON.parse(document.getElementById('receivedEncrypted').value.trim());
+  if(pack.app!=='futari-kakeibo-encrypted'||pack.version!==1)throw new Error('暗号化データの形式が違います。');
+  const key=await deriveShareKey(password,b64ToBytes(pack.salt));
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(pack.iv)},key,b64ToBytes(pack.data));
+  const n=mergePayload(new TextDecoder().decode(plain));
+  status.textContent=n+'件の追加・更新・削除を復号して統合しました。';
+ }catch(e){status.textContent='復号できませんでした。合言葉または受信データを確認してください。';}
+}
+async function copyEncrypted(){
+ const text=document.getElementById('encryptedText').value;
+ if(!text){document.getElementById('lineStatus').textContent='先に暗号化データを作成してください。';return;}
+ try{await navigator.clipboard.writeText(text);document.getElementById('lineStatus').textContent='コピーしました。LINEのトークに貼り付けて送信できます。';}
+ catch(e){document.getElementById('encryptedText').focus();document.getElementById('encryptedText').select();document.getElementById('lineStatus').textContent='文字列を選択しました。コピーしてLINEに貼り付けてください。';}
+}
+const BACKUP_KEY='couple_budget_last_backup';
+function showLastBackup(){let d='';try{d=localStorage.getItem(BACKUP_KEY)||'';}catch(e){}document.getElementById('backupLast').textContent=d?'前回の書き出し：'+d:'まだ書き出していません。';}
+function openBackupMenu(){showLastBackup();document.getElementById('backupStatus').textContent='';document.getElementById('backupSheet').classList.remove('hidden');document.body.style.overflow='hidden';}
+function closeBackupMenu(){document.getElementById('backupSheet').classList.add('hidden');document.body.style.overflow='';}
+function exportBackup(){
+ const st=document.getElementById('backupStatus');
+ try{
+  const json=JSON.stringify(Object.assign(buildPayload(),{exportedAt:new Date().toISOString()}),null,1);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='futari-kakeibo-backup-'+today().replace(/-/g,'')+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  try{localStorage.setItem(BACKUP_KEY,today());}catch(e){}
+  showLastBackup();st.textContent='書き出しました。保存されたファイルは大切に保管してください。';
+ }catch(e){st.textContent='書き出しに失敗しました。';}
+}
+let pendingBackupData=null;
+function validateBackup(raw){
+ const data=JSON.parse(raw);
+ if(!data||data.app!=='futari-kakeibo'||!Array.isArray(data.records))throw new Error('形式が違います');
+ if(data.version!==1)throw new Error('対応していないバージョンです');
+ if(data.records.length>100000)throw new Error('記録件数が多すぎます');
+ for(const r of data.records){
+  if(!r||typeof r.id!=='string'||!r.id||!['deposit','expense'].includes(r.type)||!Number.isFinite(Number(r.amount))||Number(r.amount)<=0)throw new Error('記録データに不備があります');
+ }
+ if(data.budgets!==undefined&&(!data.budgets||typeof data.budgets!=='object'||Array.isArray(data.budgets)))throw new Error('予算データに不備があります');
+ return data;
+}
+document.getElementById('backupFile').addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0],st=document.getElementById('backupStatus');if(!f)return;
+ st.textContent='ファイルを確認しています…';
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const data=validateBackup(String(rd.result));pendingBackupData=data;
+   const recordCount=data.records.length,budgetCount=Object.keys(data.budgets||{}).length;
+   const currentCount=records.length;
+   const ok=confirm('バックアップを確認しました。\n\nファイル内の記録：'+recordCount+'件\n予算設定：'+budgetCount+'件\nこの端末の現在の記録：'+currentCount+'件\n\n現在のデータを残したまま統合します。続けますか？');
+   if(ok){const n=mergePayload(JSON.stringify(data));st.textContent='読み込み完了：'+n+'件を追加・更新しました。現在のデータは削除していません。';}
+   else st.textContent='読み込みをキャンセルしました。データに変更はありません。';
+   pendingBackupData=null;
+  }catch(err){pendingBackupData=null;st.textContent='読み込めませんでした。家計簿のバックアップファイルか確認してください。';}
+  e.target.value='';
+ };
+ rd.onerror=()=>{st.textContent='ファイルを読み込めませんでした。';e.target.value='';};
+ rd.readAsText(f);
+});
+function openQrMenu(){document.getElementById('qrSheet').classList.remove('hidden');document.body.style.overflow='hidden';}
+function closeQrMenu(){stopScan();document.getElementById('qrSheet').classList.add('hidden');document.body.style.overflow='';}
+function openLineMenu(){document.getElementById('lineSheet').classList.remove('hidden');document.body.style.overflow='hidden';}
+function closeLineMenu(){document.getElementById('lineSheet').classList.add('hidden');document.body.style.overflow='';}
+
+// ===== 家賃の自動登録（毎月27日・共通口座から93,000円） =====
+const AUTO_RENT_AMOUNT=93000, AUTO_RENT_DAY=27, AUTO_RENT_START='2026-12';
+function ensureAutoRent(now){
+ now=now||new Date();
+ const [sy,sm]=AUTO_RENT_START.split('-').map(Number);
+ let y=sy,m=sm,added=0;
+ while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth()+1)){
+  const ym=y+'-'+String(m).padStart(2,'0');
+  const reached=(y<now.getFullYear()||m<now.getMonth()+1)||now.getDate()>=AUTO_RENT_DAY;
+  if(reached){
+   const id='auto-rent-'+ym;
+   const hasSame=records.some(r=>r.id===id);
+   const hasManual=records.some(r=>!r.deleted&&r.type==='expense'&&r.category==='家賃'&&(r.date||'').startsWith(ym));
+   if(!hasSame&&!hasManual){
+    // updatedAt を固定(1)にして、2台で同時に作られても同じ内容になり、編集・削除が必ず優先されるようにする
+    records.push({id,type:'expense',date:ym+'-'+String(AUTO_RENT_DAY).padStart(2,'0'),amount:AUTO_RENT_AMOUNT,person:'共通',category:'家賃',paymentSource:'共通口座',memo:'自動登録',updatedAt:1});
+    added++;
+   }
+  }
+  m++;if(m>12){m=1;y++;}
+ }
+ if(added)save();
+ return added;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureAutoRent();});
+load();ensureAutoRent();render();initCloud();
+</script>
+</body>
+</html>
