@@ -701,6 +701,7 @@ function ensureAutoRent(now){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureAutoRent();});
 load();ensureAutoRent();render();initCloud();
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
